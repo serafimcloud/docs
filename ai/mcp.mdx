@@ -9,7 +9,7 @@ The **21st MCP** server exposes the marketplace and 21st AI as tools your editor
 ## Endpoint
 
 - **URL:** `https://21st.dev/api/mcp` (HTTP, JSON-RPC 2.0)
-- **Auth:** OAuth sign-in from clients that support it (Claude Code, Claude Desktop, Codex), or the header `x-api-key` with a 21st API key from [21st.dev/settings/api-keys](https://21st.dev/settings/api-keys)
+- **Auth:** header `x-api-key` with a 21st API key from [21st.dev/settings/api-keys](https://21st.dev/settings/api-keys)
 
 ## Set it up
 
@@ -121,24 +121,13 @@ the exception: it prompts for the key instead of reading the environment.
 
 ## What the tools do
 
-The server lists four tools, the same for every client:
+**Search & browse (free)**
 
-**Listed by default**
-
-- `find` — search components, themes, templates, site sections (`type: "site"`), logos (`type: "logo"`) and project-aware inspiration (`type: "inspiration"`), free. With an id it returns that item's code instead: a number is a component (on the free tier the result says how many retrievals are left today), a uuid is a theme (free), `site/section` is a Sites section.
-- `show` — puts a few options in front of the person and returns the one they pick: a gallery in hosts that draw MCP Apps, a pick form where the client supports forms, a numbered list otherwise. Then `find({ id })` fetches the pick.
-- `check` — reviews UI code against 21st's design rules. Pass `{files: [{path, content}]}` (up to 50 files, 512 KB) or `{code}`. Read-only; nothing is stored. The CLI's `21st check` runs the same rules offline.
-- `more` — everything else. `more({ query })` lists matching tools with their input schemas; `more({ tool, arguments })` calls one by name.
-
-Every tool below is reached through `more`. Older names (`search`, `search_picker`, `get_component`, `get_theme`, `search_logo` ...) still answer when a client calls them directly, and the old Magic names (`21st_magic_component_builder`, `logo_search` ...) are still translated. To list every tool instead of four, connect with `https://21st.dev/api/mcp?tools=all` (or send the header `x-21st-tools: all`).
-
-**Search & browse (free), through `find` or `more`**
-
-- `search` — what `find` runs for components, themes and templates, as plain data
-- `search_picker` — what `show` runs: an inline picker in hosts that support it
-- `search_logo` — brand and UI SVG logos by name (returns the SVG urls)
-- `get_component` — a component's code and its demo, what `find({ id })` runs for a number (on the free tier the result also says how many retrievals are left today)
-- `get_theme` — a theme's CSS (free and unmetered, no quota attached)
+- `search` — find components, themes, and templates with filters, as plain data
+- `search_picker` — same as `search`, but renders an inline picker in hosts that support it (use when you want to browse and pick a result visually)
+- `search_logo` — find brand and UI SVG logos by name (returns the SVG urls)
+- `get_component` — fetch a component's code and its demo (on the free tier the result also says how many retrievals are left today)
+- `get_theme` — fetch a theme's CSS (free and unmetered, no quota attached)
 
 **21st AI (credits)**
 
@@ -175,13 +164,14 @@ Every tool below is reached through `more`. Older names (`search`, `search_picke
   See [credits](/ai/pricing).
 </Info>
 
-`more` offers `generate` and `iterate_generation` only when AI is enabled for
-your account. Without AI, your agent can use `find` → `find({ id })` and adapt
+The server lists `generate` and `iterate_generation` only when AI is enabled for
+your account. Without AI, your agent can use `search` → `get_component` and adapt
 the code itself. Reading existing drafts with `get_generation` and `get_take`
 remains available.
 
-If a generation call returns `ai_subscription_required`, the agent should stop
-generation attempts and use `find` and component retrieval instead.
+After enabling AI, refresh your client's tool list or reconnect the MCP server.
+If an older cached tool returns `ai_subscription_required`, the agent should
+stop generation attempts and use search and component retrieval instead.
 
 ## Draft and hand off
 
@@ -226,7 +216,7 @@ observed typecheck/build result, using `not_run` when appropriate. Abandoned
 takes require a reason. `send_feedback` is for the user's original words at
 their explicit request; never send repository code, paths or secrets.
 
-Hosts that support MCP Apps, connected with `?tools=all`, can display `ui://21st/ai-takes-v1` for Generate,
+Hosts that support MCP Apps can display `ui://21st/ai-takes-v1` for Generate,
 generation status and take retrieval. Select a saved take to preview it and use
 free text or hide controls on unlocked targets. Each edit requires the exact
 current version; stale edits prompt a fresh pull. Opening the resource never

@@ -31,8 +31,8 @@ Edit `constraints.must`, `constraints.avoid`, and `decisions` in
 ## Find grounded inspiration
 
 ```bash
-21st find "dense analytics table" --context auto
-21st find "account settings form" --context .21st/design.json --json
+21st search "dense analytics table" --context auto
+21st search "account settings form" --context .21st/design.json --json
 ```
 
 Context-aware search returns metadata, confidence, and concrete fit rationales.
@@ -57,9 +57,9 @@ refine takes.
 ## Review locally
 
 ```bash
-21st check src/
-21st check src/components/pricing.tsx --json
-21st check src/ --fix
+21st review src/
+21st review src/components/pricing.tsx --json
+21st review src/ --fix
 ```
 
 Review is local and free. It reports deterministic accessibility, interaction,
@@ -82,7 +82,7 @@ Project-local installation is the default:
 21st skills list
 21st skills check
 21st skills update
-21st skills remove 21st-registry
+21st skills remove 21st-ui-explore
 ```
 
 Add `--global` for a user-wide installation and

@@ -4,16 +4,16 @@ description: Search the marketplace, fetch code, install with shadcn, and manage
 icon: "/icons/nav/grid.svg"
 ---
 
-## Find
+## Search
 
 ```bash
-21st find "hero section"
-21st find "pricing table" --type component --limit 5
-21st find "dark dashboard" --type theme
-21st find "saas starter" --type template --free
+21st search "hero section"
+21st search "pricing table" --type component --limit 5
+21st search "dark dashboard" --type theme
+21st search "saas starter" --type template --free
 ```
 
-`find` looks across components, themes, and templates and is always free. `21st search` is the same command under its older name. Flags:
+`search` looks across components, themes, and templates and is always free. Flags:
 
 | Flag | Values | Purpose |
 | --- | --- | --- |
@@ -32,20 +32,11 @@ icon: "/icons/nav/grid.svg"
 ## Fetch code
 
 ```bash
-21st find <id>       # a component's code + demo (numeric id), or a theme's CSS (uuid)
-21st get <id>        # the same for a component, older name
+21st get <id>        # a component's code + demo (by search result id)
 21st theme <id>      # a theme's CSS
 ```
 
-Themes are free. Component code is free on paid plans and metered on the free tier — see [Pricing & Credits](/ai/pricing).
-
-## Show and pick
-
-```bash
-21st show "pricing table"
-```
-
-Prints numbered options. In a terminal you pick one and get its code, the same as `21st find <id>`; piped or in CI it only prints the list.
+`theme` is free. `get` is free on paid plans and metered on the free tier — see [Pricing & Credits](/ai/pricing).
 
 ## Logos
 
@@ -107,6 +98,6 @@ Named collections you can group saved items into.
 ```
 
 <Tip>
-Every command accepts `--json` for scripting. Combine `find --json` with `find <id>`
+Every command accepts `--json` for scripting. Combine `search --json` with `get`
 to pull code into your own tooling or an agent.
 </Tip>
