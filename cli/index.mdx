@@ -13,12 +13,24 @@ icon: "/icons/nav/terminal.svg"
   the same 21st MCP endpoint.
 </Note>
 
+## The core commands
+
+```bash
+21st find "pricing table"   # search; 21st find <id> prints the code
+21st show "pricing table"   # numbered options, pick one in the terminal
+21st create "pricing table" # draft new UI with 21st AI (uses AI credits)
+21st check src/             # review UI against 21st's design rules, offline
+```
+
+`21st tools [query]` lists the other 21st tools and `21st use <tool> --args '<json>'`
+calls one by name. Every older command still works; `21st help all` lists them.
+
 ## Install
 
 ```bash
 npm i -g @21st-dev/cli
 # or run without installing:
-npx @21st-dev/cli search "pricing table"
+npx @21st-dev/cli find "pricing table"
 ```
 
 ## Sign in
@@ -53,6 +65,16 @@ adapt the code with your own coding agent.
 key. Theme/template publishing and management commands (`edit`, `delete`,
 `profile`) still require a real `21st_sk_…` API key.
 </Warning>
+
+## Usage data
+
+The CLI reports which command ran, whether it worked and how long it took, so we
+can see what people use. Before you sign in, a few commands (`help`, `find`,
+`show`, `check`, `skills`, `login`, `init`) report anonymously with a random id
+kept in `~/.config/21st/anonymous-id`; no token, file contents or code are sent.
+Set `DO_NOT_TRACK=1` or `TWENTYFIRST_TELEMETRY=0` to turn these reports off,
+signed in or not. Searches and fetches still go to the 21st server, which logs
+them like any request.
 
 ## What you can do
 
