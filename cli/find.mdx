@@ -11,13 +11,15 @@ icon: "/icons/nav/grid.svg"
 21st find "pricing table" --type component --limit 5
 21st find "dark dashboard" --type theme
 21st find "saas starter" --type template --free
+21st find "pricing" --type site
+21st find "arrow right" --type icon
 ```
 
-`find` looks across components, themes, and templates and is always free. `21st search` is the same command under its older name. Flags:
+`find` looks across components, themes, and templates by default, and everything else in 21st with `--type`. Searching is always free. `21st search` is the same command under its older name. Flags:
 
 | Flag | Values | Purpose |
 | --- | --- | --- |
-| `--type` | `c` / `component`, `theme`, `template`, `all` | Restrict to one kind (default `all`) |
+| `--type` | `component`, `theme`, `template`, `site`, `logo`, `video`, `icon`, `gradient`, `shader`, `ascii`, `all` | Restrict to one kind (default `all`) |
 | `--limit` | number | Max results |
 | `--context` | `auto` or a path | Ground ranking in your project's [Design Context](/cli/design-runtime) |
 | `--tag` | slug | Filter by tag |
@@ -33,11 +35,12 @@ icon: "/icons/nav/grid.svg"
 
 ```bash
 21st find <id>       # a component's code + demo (numeric id), or a theme's CSS (uuid)
-21st get <id>        # the same for a component, older name
+21st get <id>        # any search result: code, a site section, a scene, an SVG, an effect
+21st get <id> --out flow   # also save its images to a folder
 21st theme <id>      # a theme's CSS
 ```
 
-Themes are free. Component code is free on paid plans and metered on the free tier — see [Pricing & Credits](/ai/pricing).
+Paid plans copy without a limit. The free tier has a small daily allowance, and what you already copied stays free. `21st usage` shows what is left today. See [Pricing & Credits](/ai/pricing).
 
 ## Show and pick
 
