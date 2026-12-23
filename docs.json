@@ -52,7 +52,7 @@
         "pages": [
           "cli/index",
           "cli/find",
-          "cli/generate",
+          "cli/create",
           "cli/publish",
           "cli/design-runtime",
           "cli/profile",
@@ -83,6 +83,12 @@
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/cli/generate",
+      "destination": "/cli/create"
+    }
+  ],
   "logo": {
     "light": "/logo/light.svg",
     "dark": "/logo/dark.svg"

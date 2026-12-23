@@ -1,41 +1,44 @@
 ---
 title: Command reference
-description: Every 21st CLI command and its key flags in one place.
+description: Every 21st command and its key flags in one place.
 icon: "/icons/nav/terminal.svg"
 ---
 
-Run `21st help` for the full inline usage; a command invoked without its required arguments prints its own usage line. Add `--json` to most read commands for machine-readable output.
+`21st help` shows the short list, `21st help all` every command, and `21st <command> --help` one of them. Add `--json` to most commands for output a script can read.
 
-## Auth & account
+## Setup & account
 
-| Command       | Description                                          |
-| ------------- | ---------------------------------------------------- |
-| `21st login`  | Browser sign-in, saved to `~/.config/21st/auth.json` |
-| `21st logout` | Clear the saved session                              |
-| `21st whoami` | Show the signed-in account                           |
-| `21st usage [--json]` | Account tier, AI access, and remaining free daily component-code retrieval quota |
+| Command                             | Description                                                                                   |
+| ----------------------------------- | --------------------------------------------------------------------------------------------- |
+| `npx -y @21st-dev/cli@latest setup` | Connect Claude Code, Codex, Cursor and VS Code, and sign in. Run it again to update or repair |
+| `21st setup --client <names>`       | Connect only the apps you name. `--no-login` skips the sign-in                                |
+| `21st setup --remove`               | Disconnect your apps                                                                          |
+| `21st doctor`                       | Say what is wrong on this computer and how to fix it                                          |
+| `21st login`                        | Sign in in the browser. Saved in `~/.config/21st/auth.json`                                   |
+| `21st login --paste`                | Sign in from another device: it prints a link, then takes its code                            |
+| `21st logout`                       | Sign out on this computer                                                                     |
+| `21st whoami`                       | Show the signed-in account                                                                    |
+| `21st usage [--json]`               | Your plan, copies left today and AI credits                                                   |
 
-Credential order: `--token`/`--api-key` flag → `TWENTYFIRST_TOKEN` → `API_KEY_21ST` → stored login.
+The CLI takes the first credential it finds: the `--token` or `--api-key` flag, `TWENTYFIRST_TOKEN`, `API_KEY_21ST`, then your `21st login`.
 
-CLI 1.17.1 adds `21st usage --json` for machine-readable account status. Its
-`aiGenerationEnabled` field reports AI access, not the remaining credit balance.
-On older versions, run `21st usage` and read the `21st AI generation` line.
+See [Set up your agent](/cli/setup).
 
 ## Find & install
 
-| Command                  | Description                                                                            |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| `21st find <query>`      | Search components, themes, templates (free); add `--context auto` for grounded ranking |
-| `21st find <id>`         | Fetch a component's code + demo (numeric id) or a theme's CSS (uuid)                   |
-| `21st show <query>`      | Numbered options to pick from; in a terminal, prints the pick's code                   |
-| `21st search <query>`    | Older name for `21st find <query>`                                                     |
-| `21st logo <query>`      | Search brand + UI SVG logos (free, no login)                                           |
-| `21st get <id>`          | Older name for `21st find <id>` on a component                                         |
-| `21st theme <id>`        | Fetch a theme's CSS (free)                                                             |
-| `21st add <user>/<slug>` | Install via `npx shadcn@latest add` (`--print` to just print)                          |
-| `21st add @<registry>`   | Install every component in a tracked shadcn registry (free, no login)                  |
+| Command                       | Description                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------- |
+| `21st find <query>`           | Search, free. `--type` picks the kind, `--context auto` ranks for your project  |
+| `21st find <id>`              | Copy one result by its id: the code and demo of a component, the CSS of a theme |
+| `21st show <query>`           | The same list, to pick from                                                     |
+| `21st search <query>`         | Older name of `21st find <query>`                                               |
+| `21st get <id> [--out <dir>]` | Copy any result by its id. `--out` saves its pictures                           |
+| `21st theme <id>`             | The CSS of a theme, free                                                        |
+| `21st logo <query>`           | Brand logos as SVG, free, no sign-in                                            |
+| `21st add <user>/<slug>`      | Install with `npx shadcn@latest add`. `--print` only prints the command         |
+| `21st add @<registry>`        | Install every component of a shadcn registry, free, no sign-in                  |
 
-See [Find & install](/cli/find) for all search flags.
+See [Find & install](/cli/find) for the types and all search flags.
 
 ## Bookmarks, lists & teams
 
@@ -52,21 +55,71 @@ See [Find & install](/cli/find) for all search flags.
 | `21st team-lists <teamId>`                  | A team's shared lists                           |
 | `21st team-components <teamId>`             | Components in a team library (`--library <id>`) |
 
-## Generate with 21st AI
+## Canvases and pages
 
-`generate` and `iterate` require AI enabled on the account and available
-[credits](/ai/pricing). Builder and Team start with AI off. Check
-`aiGenerationEnabled` with `21st usage --json` before starting.
+| Command                                                     | Description                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `21st create page <file.html>`                              | Publish a page. `--title`, `--project`, and `-` instead of a file for standard input |
+| `21st create canvas <file.json>`                            | Publish a canvas with one or more boards                                             |
+| `… --id <id> --base <version>`                              | Publish a new version of the same page or canvas                                     |
+| `21st create list`                                          | Your canvases and pages. `--query` and `--project` narrow it                         |
+| `21st create open <id>`                                     | The link of one work                                                                 |
+| `21st create read <id>`                                     | Its source and history                                                               |
+| `21st create check <id>`                                    | Open it in Chrome and list what is broken. Exits with `2` when it finds something    |
+| `21st create screenshot <id> --out <file>`                  | Save a picture. For a canvas, add `--boards all`                                     |
+| `21st create sharing [local\|link]`                         | Show or set whether new work gets a 21st.dev link                                    |
+| `21st create share <id> --version <n> --yes`                | Send one version to 21st.dev. Only you can open it                                   |
+| `21st create revoke <link> --yes`                           | Close a link. Your local copy stays                                                  |
+| `21st create hosted`                                        | Your work on 21st.dev                                                                |
+| `21st create pull <link>`                                   | Save a work from 21st.dev on this computer                                           |
+| `21st create comments <link>`                               | Read the comments                                                                    |
+| `21st create comment <link> --version <n> --text "…" --yes` | Add a comment                                                                        |
+| `21st create status\|stop`                                  | Show or stop the viewer on this computer                                             |
+| `21st create tools`                                         | List the canvas tools                                                                |
+| `21st create call <tool> --args '<json>'`                   | Run one of them. `--args -` reads standard input                                     |
 
-| Command                               | Description                                                |
-| ------------------------------------- | ---------------------------------------------------------- |
-| `21st generate <prompt>`              | Start a generation; supports `--context auto --variants N` |
-| `21st create <prompt>`                | The same through the MCP `create` tool, same flags          |
-| `21st generation <projectId>`         | List a generation's drafts (free)                          |
-| `21st iterate <projectId> "<change>"` | Refine a draft, `--take N` (uses credits)                  |
-| `21st take <projectId>`               | Grab a draft's code, `--take N`, `--code` (free)           |
+See [Canvases and pages](/cli/create).
 
-See [Generate with 21st AI](/cli/generate).
+## Projects & Taste
+
+| Command                              | Description                                                    |
+| ------------------------------------ | -------------------------------------------------------------- |
+| `21st init`                          | Link this folder to a project and read its design tokens       |
+| `21st init --project <name> [--new]` | Link to a project by its name. `--new` makes a new one         |
+| `21st init --refresh`                | Read the design tokens again                                   |
+| `21st projects`                      | Your projects and where each one lives                         |
+| `21st projects create <name> --yes`  | Make a Personal project                                        |
+| `21st projects delete <name> --yes`  | Delete a Personal project with its Taste, references and links |
+| `21st taste show`                    | Notes and references of this project                           |
+| `21st taste recall [query]`          | What your agent will read                                      |
+| `21st taste add <image> --note "…"`  | Save a reference with a reason                                 |
+| `21st taste remember "…"`            | Save a preference in words                                     |
+| `21st taste forget <id>`             | Delete a note or a reference                                   |
+| `21st taste projects`                | Projects you can switch to                                     |
+| `21st taste export\|import`          | Move Taste in a file                                           |
+| `21st taste videos [query]`          | Search scenes of launch and UI motion videos                   |
+
+## Checks & reviews
+
+| Command                                                               | Description                                                                |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `21st check [path…]`                                                  | Check UI code on this computer, offline. `21st review` is the older name   |
+| `21st check --fix`                                                    | Fix what is safe to change by itself                                       |
+| `21st check --strict`                                                 | Fail on warnings too                                                       |
+| `21st check --commit [ref]`                                           | Check only the lines a commit added or changed                             |
+| `21st bot setup`                                                      | Connect this repository on GitHub and turn on Design Bug Bot               |
+| `21st bot local on\|off`                                              | Let your own agent review here, or go back to reviews by 21st              |
+| `21st bot local`                                                      | Show whether local reviews are on                                          |
+| `21st bot local install`                                              | Add the reviewer to an agent that was not connected with `21st setup`      |
+| `21st bot run [--pr <n>] [--watch]`                                   | Ask 21st to review a pull request                                          |
+| `21st bot runs`                                                       | The reviews of this repository                                             |
+| `21st bot show\|retry <id>`                                           | Read a review, or run it again                                             |
+| `21st bot disable`                                                    | Stop reviews and keep GitHub connected                                     |
+| `21st pr "<title>" <before> <after> --yes`                            | Show before and after in a pull request                                    |
+| `21st init --design-context`                                          | Write `.21st/design.json`. `--refresh` updates it, `--check` only compares |
+| `21st inspiration-feedback <feedbackId> --outcome accepted\|rejected` | Say whether a result of `--context` was useful                             |
+
+See [Project-aware design](/cli/design-runtime).
 
 ## Components & drafts
 
@@ -139,30 +192,32 @@ need to be recreated.
 
 See [Your profile](/cli/profile).
 
-## Design Context & review
+## Drafts made earlier
 
-| Command                                | Description                                         |
-| -------------------------------------- | --------------------------------------------------- |
-| `21st init --design-context`           | Extract `.21st/design.json` and generated docs      |
-| `21st init --design-context --check`   | Report project/design-context drift without writing |
-| `21st init --design-context --refresh` | Refresh facts while preserving decisions            |
-| `21st check <path...>`                 | Run deterministic local UI review (`review` is the older name) |
-| `21st check <path...> --fix`           | Apply conservative mechanical fixes                 |
-| `21st inspiration-feedback <feedbackId> --outcome accepted\|rejected` | Record a privacy-safe inspiration decision |
+21st does not draft designs from the terminal any more. `21st generate`, `21st iterate` and `21st create "<prompt>"` only tell you that. Drafts you made with them stay in your account:
 
-See [Project-aware design](/cli/design-runtime).
+| Command                                | Description                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `21st generation <id>`                 | List the takes of a draft, free                                                            |
+| `21st take <id> [--take <n>] [--code]` | Get one take as a prompt for your agent, or as code, free. `--files <dir>` saves its files |
+| `21st notes latest`                    | The last notes you sent from the editor                                                    |
+| `21st changes <id> --take <n>`         | The edits you saved in the editor                                                          |
+| `21st feedback "<message>"`            | Send a message to 21st. Add `--bug` or `--idea`                                            |
 
-## Editor & MCP setup
+## Skills, MCP & other tools
 
-| Command                                   | Description                                 |
-| ----------------------------------------- | ------------------------------------------- |
-| `21st init --client <name>`               | Print MCP config (`--write` to save)        |
-| `21st skills install`                     | Install verified project-local skills       |
-| `21st skills list\|check\|update\|remove` | Manage installed skills safely              |
-| `21st skills catalog`                     | Inspect curated external compatibility      |
-| `21st install-skill`                      | Compatibility alias for global installation |
-| `21st tools [query]`                      | List other 21st tools (MCP `more`)          |
-| `21st use <tool> --args '<json>'`         | Call any 21st tool by name                  |
-| `21st help`                               | Short help; `21st help all` for every command |
+| Command                                   | Description                                            |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `21st skills install [name] [--global]`   | Install the `21st` skill, or a pack by its name        |
+| `21st skills list\|check\|update\|remove` | Manage installed skills                                |
+| `21st skills catalog`                     | Reviewed skills made by others                         |
+| `21st install-skill`                      | Older name of `21st skills install --global`           |
+| `21st init --client <name> [--write]`     | Print the MCP config for an app, or write it           |
+| `21st mcp`                                | The 21st server for an app to start, with your sign-in |
+| `21st create mcp`                         | The canvas server                                      |
+| `21st taste mcp`                          | The Taste server                                       |
+| `21st tools [query]`                      | Find more 21st tools by what they do                   |
+| `21st use <tool> --args '<json>'`         | Call any 21st tool by name                             |
+| `21st --version`                          | Print the version                                      |
 
-See [Editor & MCP setup](/cli/setup).
+See [Set up your agent](/cli/setup#connect-by-hand).

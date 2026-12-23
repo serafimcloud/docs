@@ -1,0 +1,155 @@
+---
+title: Canvases and pages
+description: Keep what your agent draws in one place, with every version and a link to share.
+icon: "/icons/nav/variant.svg"
+---
+
+`21st create` keeps the work your own agent makes. A canvas holds several screens side by side. A page is one HTML file. Both open in the browser, where you can comment on a spot and go back to any version. It uses no AI credits.
+
+<Note>
+  21st does not draft designs from the terminal. Your agent does, with your own
+  components. The old commands `21st generate`, `21st iterate` and
+  `21st create "<prompt>"` now only tell you that. Drafts you made with them are
+  [still there](#drafts-made-earlier).
+</Note>
+
+## Ask your agent
+
+[Set up 21st](/cli/setup) once, then ask in the chat:
+
+```text
+Draw this app's main screen on a 21st canvas, with two variants beside it.
+```
+
+Your agent sends you a link. Each variant is a board with a name you can say in the chat. To change one:
+
+1. Click **Comment**, then the spot, and say what to change.
+2. Ask your agent to read the comments on that canvas.
+3. Open the same link again. The answer is a new version, and the older ones stay.
+
+The rest of this page is for doing it by hand or in a script.
+
+## Publish a page
+
+```bash
+21st create page landing.html
+21st create page landing.html --title "Landing page"
+cat landing.html | 21st create page - --title "Landing page"
+```
+
+Without `--title`, the file name becomes the title. The command prints the version and the link.
+
+## Publish a canvas
+
+List the boards in a JSON file. `w` and `h` are the size of a board in pixels.
+
+```json
+{
+  "title": "Pricing",
+  "boards": [
+    { "name": "Pricing · cards", "html": "<main><h1>Three cards</h1></main>", "w": 1280, "h": 800 },
+    { "name": "Pricing · table", "html": "<main><h1>One table</h1></main>", "w": 1280, "h": 800 }
+  ]
+}
+```
+
+```bash
+21st create canvas canvas.json
+```
+
+If each board is a file of its own, write `"file_path": "boards/cards.html"` instead of `"html"` and publish it this way:
+
+```bash
+21st create call canvas_publish --args - < canvas.json
+```
+
+New work goes to the project this folder is linked to, or to your default project. Add `--project "<name>"` to choose another one. See [how to link a folder](/cli/design-runtime#link-the-folder-to-a-project).
+
+## Publish a new version
+
+```bash
+21st create list --json                              # shows the id and the version
+21st create page landing.html --id <id> --base 1     # publishes version 2
+21st create canvas canvas.json --id <id> --base 1
+```
+
+The link stays the same. `--base` is the version you started from. If somebody published a newer one, the command stops and changes nothing.
+
+For a canvas, send only the boards you add or change. The others stay as they are.
+
+## Who can open it
+
+Signed in with `21st login`, the work you publish gets a 21st.dev link that anyone with it can open. Signed out, it stays on this computer.
+
+Press **Share** on a canvas or page to choose who can open it: anyone with the link, only people in its organization, or only you. An organization can turn open links off. Its new work then opens only for its people.
+
+<Warning>
+  If your work should not leave this computer, run `21st create sharing local`
+  before you publish it.
+</Warning>
+
+```bash
+21st create sharing                          # shows the current choice
+21st create sharing local                    # new versions stay on this computer
+21st create sharing link                     # new versions get a link again
+21st create share <id> --version 2 --yes     # sends one version, only you can open it
+21st create revoke <link> --yes              # closes a link, your local copy stays
+```
+
+Links you already have keep working after `sharing local`.
+
+## Find and check your work
+
+`<id>` is the id from `21st create list --json`. `<link>` is a 21st.dev link.
+
+| Command                                                     | What it does                                                          |
+| ----------------------------------------------------------- | --------------------------------------------------------------------- |
+| `21st create list`                                          | Your canvases and pages. Narrow it with `--query` or `--project`      |
+| `21st create open <id>`                                     | The link of one work                                                  |
+| `21st create read <id>`                                     | Its source and history. Add `--version <n>` for an older version      |
+| `21st create check <id>`                                    | Opens it in Chrome and lists what is broken                           |
+| `21st create screenshot <id> --out shot.png`                | Saves a picture of a page. For a canvas, add `--boards all`           |
+| `21st create hosted`                                        | Your work on 21st.dev                                                 |
+| `21st create pull <link>`                                   | Saves a work from 21st.dev on this computer                           |
+| `21st create comments <link>`                               | The comments on a work                                                |
+| `21st create comment <link> --version <n> --text "…" --yes` | Adds a comment                                                        |
+| `21st create status`                                        | Says if the viewer runs on this computer. `21st create stop` stops it |
+
+In a terminal, `21st create list` lets you pick with the arrow keys: enter opens the work, `s` shares it.
+
+`check` and `screenshot` need Google Chrome. `check` exits with code `2` when it finds a problem.
+
+Everything is kept in `~/.config/21st/artifacts` on your computer. A version with a link can be up to 20 MB and 250 files.
+
+## For agents and scripts
+
+After [setup](/cli/setup) your agent has these as tools and does not need the commands. To connect another MCP client, let it start this server:
+
+```bash
+21st create mcp
+```
+
+From a shell, the same tools work by name:
+
+```bash
+21st create tools
+21st create call artifact_list --args '{"query":"pricing"}'
+```
+
+Add `--json` to a `21st create` command when a script reads the answer.
+
+## Drafts made earlier
+
+Drafts from 21st AI stay in your account. Listing them and taking their code is free. The id of a draft is the last part of its address, `21st.dev/ai/<id>`.
+
+| Command                                   | What it does                                     |
+| ----------------------------------------- | ------------------------------------------------ |
+| `21st generation <id>`                    | Lists the takes of a draft                       |
+| `21st take <id> --take 2`                 | Prints a prompt your agent can rebuild it from   |
+| `21st take <id> --take 2 --code`          | Prints the code of a take                        |
+| `21st take <id> --take 2 --files ./draft` | Saves its files into a new folder                |
+| `21st notes latest`                       | The last notes you sent from the editor          |
+| `21st changes <id> --take 2`              | The edits you saved in the editor                |
+| `21st feedback "<message>"`               | Sends a message to 21st. Add `--bug` or `--idea` |
+
+Add `--version <n>` to `21st take` for an older version of a take.

@@ -1,119 +1,137 @@
 ---
 title: Project-aware design
-description: Give 21st your project's real design context, explore grounded options, and run local UI review.
+description: Give a project its Taste, check its UI, let your agent review commits and show before and after in pull requests.
 icon: "/icons/nav/sketch.svg"
 ---
 
-## Create Design Context
+## Link the folder to a project
 
-From the project root:
+A project keeps your Taste, references and canvases together. Run this once in the folder of your app:
 
 ```bash
-21st init --design-context
+21st init
 ```
 
-This writes `.21st/design.json`, the machine-readable source of truth, and
-`.21st/DESIGN.md`, a readable summary. 21st detects the framework, Tailwind
-version, shadcn setup, token sources, component folders, installed primitives,
-assets, and project instruction files. Each inferred fact includes source
-evidence.
-
-Edit `constraints.must`, `constraints.avoid`, and `decisions` in
-`.21st/design.json`. Refreshing preserves those user-owned fields:
+It asks for a project and suggests a name. If you have no project with that name yet, it asks before it makes one. It also reads the colors, the stack and the logo from your code, so your agent starts with your look. Run it again any time, it keeps what is there.
 
 ```bash
-21st init --design-context --refresh
-21st init --design-context --check
+21st init --project Studio         # link to a project by its name
+21st init --project Studio --new   # make a new project, needs 21st login
+21st init --refresh                # read the colors again after you changed them
 ```
 
-`--check` never writes and exits non-zero when extracted project facts drift.
-
-## Find grounded inspiration
+If the project belongs to an organization, the choice is saved in `.21st/project.json`. Commit that file, and your teammates work in the same project.
 
 ```bash
-21st find "dense analytics table" --context auto
-21st find "account settings form" --context .21st/design.json --json
+21st projects                        # your projects and where each one lives
+21st projects create Studio --yes
+21st projects delete Studio --yes
 ```
 
-Context-aware search returns metadata, confidence, and concrete fit rationales.
-It does not retrieve metered component code.
+The free plan includes 2 projects. See [Pricing & Credits](/ai/pricing).
 
-## Generate alternatives
+<Warning>
+  Deleting a project removes its Taste and references, and its canvases and
+  pages stop opening. Without `--yes` the command only says what it would do.
+</Warning>
 
-Requires AI enabled on your account and available [credits](/ai/pricing).
-Check AI access with `21st usage` before generating. CLI 1.17.1 also supports
-`21st usage --json`, whose `aiGenerationEnabled` field reports this access.
+## Taste
+
+Taste is what you like, and why, kept per project. Your agent reads it before every design and adds to it only when you say so.
 
 ```bash
-21st generate "pricing section" --context auto --variants 3
+21st taste show                                      # notes and references of this project
+21st taste recall "pricing"                          # what your agent will read
+21st taste add first.png --note "Calm spacing"       # save a reference with a reason
+21st taste remember "One card per row on phones"     # save a preference in words
+21st taste forget <id>                               # delete a note or a reference
+21st taste projects                                  # projects you can switch to
 ```
 
-Every take receives the same project stack, tokens, primitives, constraints,
-and accepted decisions. 21st also assigns a distinct named direction and
-rationale to each take, so variants differ in hierarchy and composition rather
-than only color. The preview URL remains the place to compare, select, and
-refine takes.
+It lives in `.21st/taste/` inside your project folder. Git ignores it, and it works without an account. Signed in, `recall` also reads the Taste saved on 21st.dev for this project. It sends nothing from your computer.
 
-## Review locally
+To move it to another computer, export it to a file and import it there:
 
 ```bash
-21st check src/
+21st taste export --out taste.json
+21st taste import taste.json
+```
+
+## Check the code
+
+```bash
+21st check                                      # this folder
 21st check src/components/pricing.tsx --json
 21st check src/ --fix
+21st check --commit                             # only the lines the last commit added or changed
+21st check --commit <ref>                       # the same for another commit
 ```
 
-Review is local and free. It reports deterministic accessibility, interaction,
-responsive, motion, and design-system findings with file and line attribution.
-`--fix` only applies high-confidence mechanical fixes.
+The check runs on your computer, offline and for free. It looks for accessibility, interaction, responsive, motion and design system problems, and gives the file and line of each one. `--fix` changes only what is safe to change by itself. `--commit` changes nothing.
 
-Suppress a rule only with a reason:
+The command exits with `1` when it finds an error, and with `--strict` also when it finds a warning.
+
+To skip a rule, say why:
 
 ```tsx
 // 21st-review-disable-next-line a11y-img-alt -- CMS injects localized alt text
 <img src={image} />
 ```
 
-## Manage skills
+## Let your agent review commits
 
-Project-local installation is the default:
-
-```bash
-21st skills install
-21st skills list
-21st skills check
-21st skills update
-21st skills remove 21st-registry
-```
-
-Add `--global` for a user-wide installation and
-`--agent claude|cursor|codex|all` to select harnesses. 21st verifies each skill
-hash, records ownership and license metadata in `.21st/skills.lock`, and refuses
-to overwrite or remove local modifications without `--force`.
-
-`21st install-skill` remains a compatibility alias for
-`21st skills install --global`.
-
-## Curated external skills
-
-21st does not duplicate the general skill marketplace. Browse the small
-reviewed compatibility catalog, or use skills.sh for broad discovery:
+Design Bug Bot reviews the interface code you commit against your Taste and suggests the fix. Your own agent can do the review:
 
 ```bash
-21st skills catalog
-21st skills catalog --json
+21st bot setup                     # connect this repository and turn reviews on
+21st bot local on                  # let your own agent review here
+21st bot local                     # show whether local reviews are on
 ```
 
-An external install is always project-local and explicit. Skills containing
-scripts require a second consent flag:
+In Claude Code and Codex the reviewer comes with [setup](/cli/setup). In Cursor add it with `21st bot local install --client cursor`.
+
+Local reviews run on your own agent and use no AI credits. Without them, 21st reviews on its own servers, see [what a review costs](/ai/pricing#design-bug-bot). With them on, 21st reviews only when you ask:
 
 ```bash
-21st skills install ui-ux-pro-max \
-  --external \
-  --agent codex \
-  --allow-scripts
+21st bot run --pr 12 --watch       # ask 21st to review a pull request
+21st bot runs                      # the reviews of this repository
+21st bot local off                 # go back to reviews by 21st
 ```
 
-21st pins the installer version, verifies the allowlist entry, inspects the
-installed file tree, records scripts/capabilities/license/source in the
-lockfile, and refuses silent global installation. It never combines external
-instructions with first-party skills automatically.
+## Show before and after in a pull request
+
+```bash
+21st pr "Pricing page" before.png after.png --yes
+21st pr "Settings page" - settings.png --yes        # a new screen has no before
+```
+
+The pictures go on a canvas and into the description of the pull request. After a push, run it again to update both. It needs `21st login`, the GitHub CLI `gh` signed in, and Node 20.9 or newer. Without `--yes` it only says what it would do.
+
+<Warning>
+  In a public repository anyone with the link can open the pictures and the
+  canvas. In a private one the pull request gets only a link that needs your
+  21st account, unless you add `--public`. Pictures already added stay online, so
+  use test data.
+</Warning>
+
+## Find what fits your project
+
+Design Context describes the project itself: your framework, Tailwind version, shadcn setup, tokens, component folders and the primitives you have installed.
+
+```bash
+21st init --design-context
+21st find "dense analytics table" --context auto
+```
+
+The first command writes `.21st/design.json` and a readable copy, `.21st/DESIGN.md`. The second ranks the results for your project and says why each one fits. It doesn't copy code, so it doesn't use your daily allowance.
+
+Write your own rules into `constraints.must`, `constraints.avoid` and `decisions` in `.21st/design.json`. A refresh keeps them:
+
+```bash
+21st init --design-context --refresh
+21st init --design-context --check     # changes nothing, fails when the file is out of date
+```
+
+## Skills
+
+The `21st` skill tells your agent when to use all of this. [Setup](/cli/setup#skills) installs it and lists the others.

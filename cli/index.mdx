@@ -1,125 +1,134 @@
 ---
 title: Overview
-description: One terminal tool for the whole of 21st — search, install, generate, publish, and manage.
+description: One command connects 21st to your coding agent. Then it can find real UI, draw on a canvas, remember your taste and check the code.
 icon: "/icons/nav/terminal.svg"
 ---
 
-`@21st-dev/cli` (binary `21st`) is the single command-line tool for everything 21st: search and install marketplace items, generate UI with [21st AI](/ai), publish your own components, manage your profile, and wire the [21st MCP](/ai/mcp) into your editor. The CLI and the MCP share one endpoint and one login, so a command returns exactly what an MCP client sees.
+`21st` is the command line tool of 21st. Run it once and your coding agent can find real product UI, draw screens on a canvas, remember what you like and check the code it writes. Every command also works by hand.
 
-<Note>
-  `@21st-dev/cli` supersedes the older `@21st-dev/registry` (publish/install)
-  and `@21st-dev/magic` (Magic MCP) packages. Use `21st` for all of it. Old
-  `@21st-dev/magic` configs still work — since 0.2.0 that package proxies to
-  the same 21st MCP endpoint.
-</Note>
+## Start here
+
+```bash
+npx -y @21st-dev/cli@latest setup
+```
+
+It connects Claude Code, Codex, Cursor and VS Code, and signs you in once in the browser. Then ask your agent:
+
+```text
+Draw this app's main screen on a 21st canvas, with two variants beside it.
+```
+
+[Set up your agent](/cli/setup) says what each app needs from you and what to do when something is wrong.
 
 ## The core commands
 
 ```bash
-21st find "pricing table"   # search; 21st find <id> prints the code
-21st show "pricing table"   # numbered options, pick one in the terminal
-21st create "pricing table" # draft new UI with 21st AI (uses AI credits)
-21st check src/             # review UI against 21st's design rules, offline
+21st find "pricing table"        # search real UI; 21st find <id> prints the code
+21st create canvas canvas.json   # put screens side by side and get a link
+21st taste recall                # what your agent reads before it designs
+21st check src/                  # check UI code against 21st's design rules, offline
 ```
 
-`21st tools [query]` lists the other 21st tools and `21st use <tool> --args '<json>'`
-calls one by name. Every older command still works; `21st help all` lists them.
+`21st help` is the short list and `21st help all` has every command. `21st tools [query]` finds more 21st tools by what they do, and `21st use <tool> --args '<json>'` calls one by name.
 
-## Install
+<Note>
+  21st does not draft designs from the terminal. Your agent does, with your own
+  components. `21st generate`, `21st iterate` and `21st create "<prompt>"` now
+  only tell you that. Drafts you made with them are
+  [still there](/cli/create#drafts-made-earlier).
+</Note>
+
+## Only the command
+
+Setup also adds the `21st` command to your terminal. If you want the command and nothing else:
 
 ```bash
 npm i -g @21st-dev/cli
-# or run without installing:
-npx @21st-dev/cli find "pricing table"
+# or run it without installing:
+npx -y @21st-dev/cli@latest find "pricing table"
 ```
+
+It needs Node 18 or newer. `@21st-dev/cli` replaces the older `@21st-dev/registry` and `@21st-dev/magic` packages. Editor configs that use `@21st-dev/magic` keep working.
 
 ## Sign in
 
 ```bash
-21st login     # sign in via the browser, saved locally to ~/.config/21st/auth.json
-21st whoami    # show the signed-in account
-21st usage     # tier, AI access, and remaining daily component-code retrieval quota
-21st usage --json # structured account status in CLI 1.17.1+
-21st logout    # clear the saved session
+21st login             # sign in in the browser
+21st login --paste     # sign in from another device with a code
+21st whoami            # who is signed in
+21st usage             # your plan, copies left today and AI credits
+21st usage --json      # the same for scripts
+21st logout            # sign out on this computer
 ```
 
-You can also authenticate with an [API key](https://21st.dev/settings/api-keys) instead of a browser session. The CLI resolves credentials in this order:
+A sign-in lasts a year. An account can have three at once. A fourth one signs out the one you used least recently.
 
-1. `--token` / `--api-key` flag
-2. `TWENTYFIRST_TOKEN` env var
-3. `API_KEY_21ST` env var
-4. the stored `21st login` session
+### API keys
 
-A retired `an_…` key left in either env var is skipped, so an old export can no
-longer shadow a working `21st login` session.
+A script can use an [API key](https://21st.dev/settings/api-keys) instead. The CLI takes the first one it finds:
 
-Generation and iteration require AI enabled on your account and available
-[credits](/ai/pricing). Base Builder and Team subscriptions start with AI off.
-`21st usage --json` reports this access as `aiGenerationEnabled`; it does not
-report the AI credit balance. On older CLI versions, read the `21st AI generation`
-line from `21st usage`. Without AI, search and retrieve components, then
-adapt the code with your own coding agent.
+1. the `--token` or `--api-key` flag
+2. the `TWENTYFIRST_TOKEN` variable
+3. the `API_KEY_21ST` variable
+4. your `21st login`
+
+A retired key that starts with `an_` is skipped when you are signed in.
 
 <Warning>
-`21st publish <component>` accepts a stored `21st login` session or a secret API
-key. Theme/template publishing and management commands (`edit`, `delete`,
-`profile`) still require a real `21st_sk_…` API key.
+  Some commands need one or the other. Publishing or managing themes and
+  templates, and `21st profile`, need a secret key that starts with `21st_sk_`.
+  Links on 21st.dev, `21st projects`, `21st bot` and `21st pr` need `21st login`.
+  Component publishing takes both.
 </Warning>
 
-## Usage data
+## What it sends
 
-The CLI reports which command ran, whether it worked and how long it took, so we
-can see what people use. Before you sign in, a few commands (`help`, `find`,
-`show`, `check`, `skills`, `login`, `init`) report anonymously with a random id
-kept in `~/.config/21st/anonymous-id`; no token, file contents or code are sent.
-Set `DO_NOT_TRACK=1` or `TWENTYFIRST_TELEMETRY=0` to turn these reports off,
-signed in or not. Searches and fetches still go to the 21st server, which logs
-them like any request.
+The CLI reports which command ran, its version and a few details, such as how many problems `21st check` found, so we can see what people use. `21st skills` adds the names of the skills. `21st tools` adds your search phrase, and `21st use` the name of the tool. A report never contains file paths, file contents or the code you check.
+
+- **Signed in:** a folder linked to a 21st project also sends that project's id, never its name or what its Taste says.
+- **Signed out:** only `help`, `init`, `setup`, `login`, `skills`, `find`, `show`, `check` and `tools` report, with a random id kept in `~/.config/21st/anonymous-id`.
+
+Set `DO_NOT_TRACK=1` or `TWENTYFIRST_TELEMETRY=0` to turn this off. Searches and fetches still go to the 21st server, which logs them like any request.
 
 ## What you can do
 
 <CardGroup cols={2}>
+  <Card title="Set up your agent" icon="/icons/nav/cable.svg" href="/cli/setup">
+    Connect Claude Code, Codex, Cursor and VS Code with one command.
+  </Card>
   <Card title="Find & install" icon="/icons/nav/grid.svg" href="/cli/find">
-    Search components, themes, and templates; fetch code; install via shadcn;
-    manage bookmarks, lists, and teams.
+    Search components, site sections, themes, logos and icons, copy the code
+    and install it.
   </Card>
   <Card
-    title="Generate with 21st AI"
-    icon="/icons/nav/magic-chat.svg"
-    href="/cli/generate"
+    title="Canvases and pages"
+    icon="/icons/nav/variant.svg"
+    href="/cli/create"
   >
-    Start a generation, list its drafts, refine a take, and grab the code.
-  </Card>
-  <Card
-    title="Publish & manage"
-    icon="/icons/nav/publish.svg"
-    href="/cli/publish"
-  >
-    Publish components, themes, and templates, then edit or unpublish them.
+    Keep what your agent draws, with every version and a link to share.
   </Card>
   <Card
     title="Project-aware design"
     icon="/icons/nav/sketch.svg"
     href="/cli/design-runtime"
   >
-    Extract your project's Design Context, ground search and generation in it,
-    review UI locally, and manage the design skills.
-  </Card>
-  <Card title="Your profile" icon="/icons/nav/boxes.svg" href="/cli/profile">
-    Read and replace your bento profile board and upload media from the CLI.
+    Give a project its Taste, check its UI and review pull requests.
   </Card>
   <Card
-    title="Editor & MCP setup"
-    icon="/icons/nav/cable.svg"
-    href="/cli/setup"
+    title="Publish & manage"
+    icon="/icons/nav/publish.svg"
+    href="/cli/publish"
   >
-    Wire the 21st MCP into Cursor, Claude, VS Code, and install the skills.
+    Publish components, themes and templates, then edit or unpublish them.
+  </Card>
+  <Card title="Your profile" icon="/icons/nav/boxes.svg" href="/cli/profile">
+    Read and replace your bento profile and upload its pictures.
   </Card>
   <Card
     title="Command reference"
     icon="/icons/nav/terminal.svg"
     href="/cli/reference"
   >
-    Every command and flag in one table.
+    Every command and its key flags in one place.
   </Card>
 </CardGroup>

@@ -1,66 +1,155 @@
 ---
-title: Editor & MCP setup
-description: Wire the 21st MCP into your editor and install the 21st skills.
+title: Set up your agent
+description: One command connects Claude Code, Codex, Cursor and VS Code to 21st and signs you in.
 icon: "/icons/nav/cable.svg"
 ---
 
-## Configure MCP
-
 ```bash
-21st init --client cursor           # print the MCP config
-21st init --client cursor --write   # write it into your editor config
+npx -y @21st-dev/cli@latest setup
 ```
 
-`init` sets up the [21st MCP](/ai/mcp) server so your editor and AI agent can
-search and pull code directly. Generation and iteration tools are listed only
-when AI is enabled for your account. After enabling AI, refresh the client's
-tool list or reconnect the MCP server.
+Run it yourself or let your agent run it. It connects each of these apps it finds on your computer and signs you in once in the browser. Run it again to update or repair.
 
-Supported clients:
+It needs Node 18 or newer. The canvas runs on Bun: if you have no recent one, setup downloads its own copy, about 40 MB, and leaves yours alone.
 
-| Client     | `--write` target                           |
-| ---------- | ------------------------------------------ |
-| `cursor`   | `.cursor/mcp.json`                         |
-| `vscode`   | `.vscode/mcp.json`                         |
-| `devin`    | `.devin/mcp_config.local.json` (Devin Desktop, formerly Windsurf; `windsurf` still works) |
-| `claude`   | `.mcp.json`                                |
-| `codex`    | print-only TOML for `~/.codex/config.toml` |
+## Let your agent do it
 
-Without `--write`, the config is printed so you can paste it yourself. With `--write` it merges into your existing config file.
+Paste this into the chat:
 
-## Install the skills
+```text
+Set up 21st in this project.
 
-```bash
-21st skills install
+Run: npx -y @21st-dev/cli@latest setup
+Follow the next step it prints. I only need to sign in in the browser.
+Don't install or upgrade anything else.
+
+Then draw two directions for one screen of this project on a 21st canvas and send me the link.
 ```
 
-Installs verified project-local skills for Claude Code, Cursor, and Codex. Add
-`--global` for installation under your home directory:
+If your agent works in a sandbox, approve the command when it asks. Setup needs the network and your home folder.
+
+## Turn it on in your app
+
+Each app needs this once, so it loads the new tools:
+
+| App         | What to do                                                   |
+| ----------- | ------------------------------------------------------------ |
+| Claude Code | Type `/reload-plugins`, or start a new session               |
+| Codex       | Start a new chat, and trust the 21st hook when Codex asks    |
+| Cursor      | Turn on the 21st servers in the MCP settings if they are off |
+| VS Code     | Start the 21st servers when VS Code asks                     |
+
+## Ask for something
+
+| What you want         | Say                                     |
+| --------------------- | --------------------------------------- |
+| Draw on a canvas      | "Draw two directions for pricing"       |
+| Find real UI          | "Find me a pricing section on 21st"     |
+| Save to Taste         | "Remember: one card per row on phones"  |
+| Show before and after | "Show settings now and after my change" |
+| Check a commit        | "Check my last commit for UI bugs"      |
+
+Behind this are three servers on your computer, `21st`, `21st-create` and `21st-taste`, and one skill that tells your agent when to use them. They work with your sign-in, so you don't need an API key.
+
+## Options
+
+| Option                   | What it does                                                                |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `--client claude,cursor` | Connects only the apps you name: `claude`, `codex`, `cursor` or `vscode`    |
+| `--no-login`             | Skips the sign-in. Run `21st login` later to search and to get links        |
+| `--paste`                | Signs in [from another device](#sign-in-from-another-device)                |
+| `--json`                 | Prints the result for a script                                              |
+| `--remove`               | Disconnects your apps                                                       |
+
+Setup exits with code `1` when something failed and with `2` when it waits for your sign-in.
+
+## Sign in from another device
+
+A server or a remote machine has no browser to open. There, run:
 
 ```bash
-21st skills install --global
-21st skills check --global
+21st login --paste
 ```
 
-With no names it installs one skill, `21st`: find references, show options
-to pick from, and check the UI you wrote. Optional packs install when you name
-them, for example `21st skills install 21st-registry --global`:
+It prints a link. Open it on any device, sign in, and paste the code back. An agent can finish it with `21st login <code>`. Over SSH, `21st setup` and `21st login` do this without `--paste`.
 
-- `21st-registry` — publishing and installing
-- `21st-design-sync` — keeping a design system in sync
-- `21st-video` — product videos
-- `21st-ai` — generating and iterating UI with 21st AI
+## When something is wrong
 
-The earlier skills (`21st-cli-use`, `21st-ui-build`, `21st-ui-explore`,
-`21st-ui-review`) are folded into `21st`; installing one of those names installs
-`21st`, and `21st skills update` moves an old install over.
+```bash
+21st doctor
+```
 
-The lockfile records hashes, versions, ownership, and licenses. Update and
-remove refuse to overwrite local modifications unless you explicitly pass
-`--force`. The old `21st install-skill` command remains an alias for global
-installation.
+It changes nothing. It says what is wrong on this computer and prints the command that fixes it.
 
-<Note>
-  The CLI and MCP share one endpoint and one login, so once you've run `21st
-  login`, both surfaces are authenticated with the same account.
-</Note>
+- **The agent does not see 21st.** Restart the agent after the setup: it reads new tools only at start. If they are still missing, run `21st doctor`.
+- **It opened the wrong project.** Run `21st init --project "<name>"` in the project folder.
+- **You are signed in as someone else.** Run `21st logout`, then `21st login` with the account you want.
+
+## Remove it
+
+```bash
+21st setup --remove
+npm uninstall -g @21st-dev/cli
+```
+
+The first command disconnects your apps. The second removes the `21st` command. Your canvases, Taste and sign-in stay in `~/.config/21st`.
+
+## Connect by hand
+
+For another app, or to use an API key instead of a sign-in, add the [21st MCP](/ai/mcp) server yourself:
+
+```bash
+21st init --client cursor           # prints the config
+21st init --client cursor --write   # adds it to the file
+```
+
+| Client   | File                                                     |
+| -------- | -------------------------------------------------------- |
+| `cursor` | `.cursor/mcp.json`                                       |
+| `vscode` | `.vscode/mcp.json`                                       |
+| `claude` | `.mcp.json`                                              |
+| `devin`  | `.devin/mcp_config.local.json`                           |
+| `codex`  | Prints the text for `~/.codex/config.toml`, you paste it |
+
+`--write` keeps the other servers in the file. VS Code asks for your [API key](https://21st.dev/settings/api-keys) the first time. Cursor, Claude Code and Codex read it from the `API_KEY_21ST` variable. For Devin Desktop, follow the note the command prints. It was called Windsurf before, and `--client windsurf` still works.
+
+This server is for finding and publishing. For canvases and Taste, let your app start `21st create mcp` and `21st taste mcp`.
+
+## Skills
+
+Setup installs the `21st` skill for you. Without setup, add it yourself:
+
+```bash
+21st skills install            # for this project
+21st skills install --global   # for every project
+```
+
+It works in Claude Code, Cursor and Codex. Choose one with `--agent claude|cursor|codex`.
+
+Some packs install only when you name them, for example `21st skills install 21st-registry`:
+
+- `21st-registry`: publish components, themes and templates and manage them
+- `21st-design-sync`: publish the design tokens of your project as a theme
+- `21st-video`: make product videos
+
+```bash
+21st skills list
+21st skills check
+21st skills update
+21st skills remove 21st-registry
+```
+
+Add `--global` to work on the skills in your home folder. 21st writes down the version, license and hash of each skill in `.21st/skills.lock`. Update and remove stop when you changed a skill yourself, unless you add `--force`. `update` covers all three apps, so add `--agent` again if you chose one.
+
+`21st skills update` also moves the older `21st-cli-use`, `21st-ui-build`, `21st-ui-explore` and `21st-ui-review` skills over to `21st`. `21st install-skill` is the older name of `21st skills install --global`.
+
+### Skills from others
+
+21st keeps a short list of reviewed skills made by others. For everything else, use [skills.sh](https://skills.sh).
+
+```bash
+21st skills catalog
+21st skills install ui-ux-pro-max --external --agent codex --allow-scripts
+```
+
+They install only into the current project. A skill that contains scripts installs only with `--allow-scripts`.
