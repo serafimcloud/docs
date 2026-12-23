@@ -83,7 +83,7 @@ A retired key that starts with `an_` is skipped when you are signed in.
 
 ## What it sends
 
-The CLI reports which command ran, its version and a few details, such as how many problems `21st check` found, so we can see what people use. `21st skills` adds the names of the skills. `21st tools` adds your search phrase, and `21st use` the name of the tool. A report never contains file paths, file contents or the code you check.
+The CLI reports which command ran, its version and a few details, such as how many problems `21st check` found, so we can see what people use. `21st skills` adds the names of the skills. `21st tools` adds your search phrase, and `21st use` the name of the tool. `21st setup` adds your system, your Node version and which step failed, with the kind of the failure. A report never contains file paths, file contents or the code you check.
 
 - **Signed in:** a folder linked to a 21st project also sends that project's id, never its name or what its Taste says.
 - **Signed out:** only `help`, `init`, `setup`, `login`, `skills`, `find`, `show`, `check` and `tools` report, with a random id kept in `~/.config/21st/anonymous-id`.
