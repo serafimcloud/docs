@@ -4,11 +4,10 @@ description: Publish your first component in minutes.
 icon: "/icons/nav/publish.svg"
 ---
 
-The [CLI](/cli) is the primary way to publish: you stay in the project the
-component already lives in, and one command builds it, generates its media, and
-publishes it. The web **Studio** does the same work in the browser and is the
-better choice when you are writing the component from scratch or have no local
-copy of it.
+The [CLI](/cli) publishes: you stay in the project the component already lives
+in, and one command builds it, generates its media, and publishes it. Your agent
+can run it for you. The web **Studio** is where the work lives afterwards: your
+drafts, what you have published, its numbers and what it earned.
 
 ## Publish from the terminal
 
@@ -114,7 +113,7 @@ unpublish component metadata. Theme and template management still requires a
 <Note>
   The current CLI command sends one self-contained component file and one demo.
   Additional local files, `21st.json`, and registry dependencies are not
-  supported for a new slug or a local revision yet — publish those from Studio.
+  supported for a new slug or a local revision yet.
 </Note>
 
 You can also publish **themes** (`21st publish-theme ./theme.css`) and
@@ -122,75 +121,38 @@ You can also publish **themes** (`21st publish-theme ./theme.css`) and
 
 ## Publish from Studio
 
-Open **[Studio](https://21st.dev/studio)**, go to **Components**, and choose
-**New component**. Opening a draft or choosing **Edit code** returns to the
-sandbox workspace; **Edit details** opens the details editor. The former publish
-page now redirects into Studio.
+Open **[Studio](https://21st.dev/studio)** and press **Publish**. Studio asks
+what you are publishing and writes the prompt for your agent, which publishes it
+from your project with the CLI.
 
 <Steps>
-  <Step title="Files">
-    Select a component or demo file in the publishing sidebar, edit it beside
-    the live preview, and confirm that the result works.
-
-    - **Add dependency** installs a compatible component from the 21st registry.
-    - **New demo** creates another demo file.
-    - Keep one `src/demos/default.tsx` demo. It cannot be deleted.
-
+  <Step title="Pick what it is">
+    **Component**, **Template**, **Theme** or **Effect**. A **Screen** or a
+    **Flow** is saved privately to your Taste and never reaches the catalog.
   </Step>
-  <Step title="Component">
-    Add a name, a 10–280 character description, and the type: **UI**, **Hook**,
-    **Block**, or **Icon**. New drafts get a slug from the name; you can edit it
-    while the component is still a draft, and Studio checks that it is
-    available. The slug cannot change after the first publish.
-
-    New Studio components use the MIT license by default.
-
+  <Step title="Copy the prompt">
+    Paste it into your agent in the project the work lives in. For a component
+    of an organization, switch to its Studio first, and the prompt names its
+    library.
   </Step>
-  <Step title="Demos">
-    Complete every demo before continuing:
-
-    - Name with at least 2 characters and **1–5 tags**
-    - Required **PNG or JPEG cover image**; use 4 MB or smaller
-    - Optional **MP4 or MOV video**, up to 50 MB
-
-    A demo's slug comes from its filename and cannot be edited here. Exactly one
-    demo must use the `default` slug. Add or remove draft demos from the
-    **Files** step.
-
+  <Step title="Review the draft">
+    A component's draft appears in Studio while it builds. Open it to see its
+    cover, tags and demos, and choose **Who can see it** and whether to **Submit
+    to the catalog**. **Edit details** in its menu opens the draft in the editor.
+    The component's slug cannot change after the first publish.
   </Step>
   <Step title="Publish">
-    Check the marketplace card preview, then choose the destination and access:
-
-    - Pick **Personal** or a team, then choose **No library**, **Team default**,
-      an existing library, or **Create library**.
-    - **Published** is available by direct link and on the author profile.
-    - **Private** is available only to you or members of the destination team.
-
-    Team publishing requires owner or admin access and an active Team plan.
-    Click **Publish component** when everything is ready.
-
+    Press **Publish** when the draft is ready. Every demo needs **1–5 tags** and
+    a cover image. A video is optional.
   </Step>
 </Steps>
 
-<Tip>
-  Use the back button at the top of the publishing sidebar to revisit an earlier
-  step. The sidebar stays open because it contains the file list and publish
-  controls.
-</Tip>
+- **Everyone** can open a published component by its link and on your author
+  page.
+- **Only you**, or only your organization, can open a private one.
 
-### Background Publishing
-
-Studio takes a snapshot of the current publishable source files, metadata, and
-media, sends the build to the background queue, and immediately returns you to
-the destination's **Components** page. The progress dock shows whether the job
-is queued, building, published, or failed. You can cancel a pending job or
-retry a failed one from the dock.
-
-<Warning>
-  The background job belongs to the current browser tab. You can keep navigating
-  inside Studio, but do not close or reload the tab until the dock says
-  **Published**.
-</Warning>
+Publishing into an organization takes its owner or an admin, on Professional or
+an active Team plan.
 
 ## Give the demo a controls panel
 
@@ -204,8 +166,8 @@ the CLI and from Studio. See [Demo Controls](/publishing/demo-controls).
 Publishing creates the component with the access you selected. It does not
 automatically put the component in the public catalog.
 
-When a **Published** component is ready for the catalog, submit it — from the
-Studio **Components** page (**Submit for featuring**) or from the terminal:
+When a **Published** component is ready for the catalog, choose **Submit** in
+its Studio menu, or submit it from the terminal:
 
 ```bash
 21st submit <slug>
@@ -222,11 +184,12 @@ See [Quality Guidelines](/publishing/quality-guidelines) before submitting.
 
 ## Manage after publishing
 
-From a component page, choose **Edit** from the top-right menu or press
-<kbd>E</kbd> to change metadata, media, and the demo's controls panel. The
-Studio **Components** page edits code or details, switches between **Published**
-and **Private**, and manages featuring. Making a component Private also removes
-it from an active review or the public catalog.
+Open the component in **[Studio](https://21st.dev/studio)** and choose **Edit
+details** to change its name, description, tags, cover, video and the demo's
+controls panel. Its menu makes it private or publishes it again, submits it to
+the catalog or removes it, and deletes it. **Copy update command** gives you the
+command that sends new code. Making a component private also removes it from an
+active review or the public catalog.
 
 From the terminal, use the exact stable ref:
 

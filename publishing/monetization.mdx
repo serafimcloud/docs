@@ -15,24 +15,26 @@ Most monetization on this page works the same way: you drop in a link to a servi
 
 ## Sell a Template
 
-Templates are the only catalog item that supports a price. Each template has its own **Price** and **Buy / download URL**.
+Templates are the only catalog item that supports a price. Each template has its own price and buy link.
 
 <Steps>
   <Step title="Open your template">
-    In Studio, go to your **Templates** list and open (or create) the listing.
+    In Studio, open the template and choose **Edit details**. A new listing is
+    made with the CLI, see [Publish & manage](/cli/publish).
   </Step>
   <Step title="Set a price">
-    Enter a **Price (USD)**. Leave it at `0` to keep the template free.
+    Enter a **Price in dollars**. Leave it at `0` to keep the template free.
   </Step>
   <Step title="Add a buy link">
-    Set **Buy / download URL** to wherever the purchase actually happens — your
-    own Gumroad/Lemon Squeezy/Stripe Payment Link, or a page on your own site.
+    Pass `--buy-url` to `21st publish-template` with the page where the purchase
+    actually happens: your own Gumroad/Lemon Squeezy/Stripe Payment Link, or a
+    page on your own site.
   </Step>
 </Steps>
 
 <Warning>
   **A listing you create is bought on your own site.** You set a price and a
-  **Buy / download URL**; a visitor who clicks buy sees a disclaimer confirming
+  buy link; a visitor who clicks buy sees a disclaimer confirming
   they're leaving 21st.dev, then lands on your storefront. You're responsible
   for delivery, receipts, and refunds. To sell with checkout on 21st instead,
   see [Get Paid by 21st](#get-paid-by-21st) below.
@@ -46,9 +48,8 @@ Some templates are sold on 21st.dev itself: card checkout on the template page, 
 
 <Steps>
   <Step title="Upload the code">
-    Attach your template's code to the listing: a zip in the Studio editor, or
-    `21st template publish` from the CLI. Hosted delivery is what makes
-    on-site checkout possible.
+    Send your template's code with `21st template publish` from the CLI. Hosted
+    delivery is what makes on-site checkout possible.
   </Step>
   <Step title="Price it">
     The minimum price is **$3**. As you type a price, the editor shows exactly
@@ -84,7 +85,7 @@ its members. Private content is not a paid listing and has no customer checkout.
 
 ## "Work with Me" Block
 
-A hire-and-contact card that renders on your public profile (`21st.dev/@you`). Configure it in **Studio → Profile → Work with me**.
+A hire-and-contact card that renders on your public profile (`21st.dev/@you`). Configure it in **Settings → Public profile → Work with me**.
 
 Fields (all optional — the block only appears once at least one is filled in):
 
@@ -95,11 +96,10 @@ Fields (all optional — the block only appears once at least one is filled in):
 | **Hire link**        | A booking or contact link — cal.com, Calendly, your contact form, etc.                                                                              |
 | **Button label**     | Overrides the CTA button text. Defaults to "Work with me".                                                                                          |
 | **Contact email**    | Adds a separate Email button.                                                                                                                       |
-| **Right-side media** | Choose **None**, a built-in **preset** graphic, an uploaded **image/GIF**, or one of your own **published components** to display beside the block. |
 
 ## Get Tipped or Sponsored
 
-A "Support" block for one-time tips or recurring sponsorship. Configure it in **Studio → Profile → Donation** by pasting a **Donation link**.
+A "Support" block for one-time tips or recurring sponsorship. Configure it in **Settings → Public profile → Paid links** by adding a link under **Donations**.
 
 Only links to known donation platforms are accepted:
 
@@ -118,13 +118,12 @@ Liberapay, Boosty, Stripe Payment Links (`buy.stripe.com` / `donate.stripe.com`)
   When a visitor clicks **Support**, they see your avatar, bio, and stats, then
   confirm a disclaimer ("21st doesn't process payments or issue refunds") before
   being redirected to your donation platform in a new tab. The tip itself
-  happens entirely on that platform — 21st.dev only surfaces the link and shows
-  a click count in your Studio analytics.
+  happens entirely on that platform, and 21st.dev only surfaces the link.
 </Info>
 
 ## Link Your Premium Catalog ("Pro Components")
 
-If you sell components or templates elsewhere — your own shop, a template marketplace, a Gumroad store — add that link under **Studio → Profile → Pro components**. It renders as a **"Pro components"** block on your profile pointing at your premium catalog.
+If you sell components or templates elsewhere — your own shop, a template marketplace, a Gumroad store — add that link in **Settings → Public profile → Paid links**, under **Pro components**. It renders as a **"Pro components"** block on your profile pointing at your premium catalog.
 
 <Info>
   The profile block named **Pro components** is an outbound link to your own
@@ -140,9 +139,9 @@ If you sell components or templates elsewhere — your own shop, a template mark
   referral.
 </Tip>
 
-## Arrange the Blocks
+## Choose What Your Page Shows
 
-**Studio → Profile → Layout & visibility** controls which of the four profile blocks (**Featured**, **Work with me**, **Pro components**, **Donation**) are shown and in what order. Toggle any block off if you'd rather not display it, and drag to reorder — for example, put **Work with me** above **Donation** if you'd rather visitors hire you before they tip you.
+**Settings → Public profile** decides what your page shows. **Featured work** picks the work at its top, or none. **Work with me** has a switch of its own. **Pro components** and **Donations** show while they have a link.
 
 ## What's Not There (Yet)
 
