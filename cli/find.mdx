@@ -72,7 +72,8 @@ Every result has an id. Pass it back to copy that result:
 ```bash
 21st find 1234               # a component by its number: code and demo
 21st get linear.app/hero     # any result by its id
-21st get <id> --out pictures # also saves its pictures into a folder
+21st get <id> --out src      # saves its code or pictures into a folder
+21st get <id> --out src/Pricing.tsx # saves the code as that file
 21st theme <id>              # the CSS of a theme
 ```
 
@@ -83,9 +84,10 @@ Paid plans copy without a limit. The free plan has a small daily allowance, and 
 ```bash
 21st logo discord
 21st logo "next js" --limit 5
+21st get logo:discord --out public/discord.svg   # save one
 ```
 
-It prints the name and the SVG address of each match. Logos are free and need no sign-in.
+It prints the name, the id and the SVG address of each match. Logos are free and need no sign-in.
 
 ## Install
 
