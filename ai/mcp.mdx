@@ -4,7 +4,7 @@ description: Connect 21st to Cursor, Claude, VS Code, and other AI tools.
 icon: "/icons/nav/cable.svg"
 ---
 
-The **21st MCP** server exposes the marketplace and 21st AI as tools your editor and AI agent can call directly. Search for components, pull code, generate UI, and manage your own items without leaving your workflow.
+The **21st MCP** brings 21st into your agent: it finds real UI, pulls code, checks what you wrote and manages your own items. The setup command below also adds the [Taste](https://21st.dev/docs/taste) and [canvas](https://21st.dev/docs/canvas) tools.
 
 ## Endpoint
 
@@ -13,7 +13,17 @@ The **21st MCP** server exposes the marketplace and 21st AI as tools your editor
 
 ## Set it up
 
-The fastest way is the [CLI](/cli):
+The fastest way is one command, run in your project folder:
+
+```bash
+npx -y @21st-dev/cli@latest setup
+```
+
+It adds the plugin, MCP and CLI to the agents on this computer and signs you in once, with no API key. Restart the agent afterwards. See [Set up your agent](/cli/setup).
+
+### Connect by hand
+
+To write one client's config yourself, with an API key:
 
 ```bash
 21st init --client cursor --write
